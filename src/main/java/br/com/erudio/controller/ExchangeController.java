@@ -29,21 +29,20 @@ public class ExchangeController {
             @PathVariable("from") String from,
             @PathVariable("to") String to
     ){
-        log.info("Chamada feita");
+        log.info("method=getExchange status=start from={} to={}", from, to);
         try {
             Exchange exchange = exchangeRepository.findByFromAndTo(from, to);
-            if(exchange == null) throw  new RuntimeException("Currency Unsuported");
+            if(exchange == null) throw  new RuntimeException("Currency Unsupported");
+            log.info("method=getExchange status=success from={} to={}", from, to);
             BigDecimal conversionFactor = exchange.getConversionFactor();
             BigDecimal convertedValue = conversionFactor.multiply(amount);
-
             exchange.setConvertedValue(convertedValue);
             exchange.setEnviroment(String.format("PORT %s", instanceInformationService.retrieveServerPort()));
 
-            log.info("Retornando moeda");
             return exchange;
         }
         catch (Exception e) {
-            log.error("Ocorreu um erro durante a execução da busca: {}", e.getMessage());
+            log.error("method=getExchange status=error from={} to={} message={}", from, to, e.getMessage(), e);
             return null;
         }
     }
